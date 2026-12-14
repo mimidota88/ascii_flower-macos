@@ -1,0 +1,46 @@
+# Собирает «Цветок.app» для macOS (Apple Silicon и Intel в одном файле)
+# и выкладывает его zip-архивом в артефакты сборки.
+name: macOS app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  mac:
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "11.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust targets
+        run: rustup target add aarch64-apple-darwin x86_64-apple-darwin
+
+      - name: Build (Apple Silicon)
+        run: cargo build --release --target aarch64-apple-darwin
+
+      - name: Build (Intel)
+        run: cargo build --release --target x86_64-apple-darwin
+
+      - name: Bundle Цветок.app
+        run: |
+          APP="Цветок.app"
+          mkdir -p "$APP/Contents/MacOS"
+          lipo -create -output "$APP/Contents/MacOS/flower" \
+            target/aarch64-apple-darwin/release/launcher \
+            target/x86_64-apple-darwin/release/launcher
+          cp macos/Info.plist "$APP/Contents/Info.plist"
+          # Подпись «для себя» (ad-hoc): без неё Apple Silicon вообще не запустит программу.
+          codesign --force --deep --sign - "$APP"
+          codesign --verify --verbose "$APP"
+          lipo -info "$APP/Contents/MacOS/flower"
+          # ditto сохраняет права и подпись внутри архива.
+          ditto -c -k --keepParent "$APP" "Цветок-mac.zip"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: flower-mac
+          path: Цветок-mac.zip
+          if-no-files-found: error
