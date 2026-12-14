@@ -1,5 +1,5 @@
 # Собирает «Цветок.app» для macOS (Apple Silicon и Intel в одном файле)
-# и выкладывает его zip-архивом в артефакты сборки.
+# и выкладывает его zip-архивом в артефакты сборки и в Releases.
 name: macOS app
 
 on:
@@ -44,3 +44,29 @@ jobs:
           name: flower-mac
           path: Цветок-mac.zip
           if-no-files-found: error
+
+  # Кладёт тот же zip в Releases: там ссылка не протухает и вход в GitHub не нужен.
+  release:
+    needs: mac
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: mac-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: flower-mac
+
+      - name: Publish to Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          # GitHub коверкает русские буквы в именах файлов релиза, поэтому имя латиницей.
+          mv "Цветок-mac.zip" Flower-mac.zip
+          if gh release view mac-app >/dev/null 2>&1; then
+            gh release upload mac-app Flower-mac.zip --clobber
+          else
+            gh release create mac-app Flower-mac.zip --target "$GITHUB_SHA" --latest --title "Flower for macOS" --notes "Ready-made app for macOS 11+ (Apple Silicon and Intel). See the README for the first launch."
+          fi
