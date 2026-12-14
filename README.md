@@ -70,4 +70,4 @@ open /Applications/Цветок.app --args --scene cat
 
 ---
 
-<sub>The code also builds on Windows: <code>cargo build --release</code></sub>
+<sub>On Windows? Get it from <a href="https://github.com/mimidota88/ascii_flower-windows">ascii_flower-windows</a></sub>
