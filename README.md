@@ -16,11 +16,10 @@
 
 ## 🚀 Quick start: ready-made app
 
-1. Open [**Actions → macOS app**](https://github.com/mimidota88/ascii_flower-macos/actions/workflows/macos.yml) and click the latest successful run.
-2. Download the **flower-mac** artifact (you need to be signed in to GitHub).
-3. Unzip it, then unzip `Цветок-mac.zip` inside.
-4. Drag `Цветок.app` ("Flower") into **Applications**.
-5. The app is not notarized by Apple, so allow it once and launch it from Terminal:
+1. Download [**Flower-mac.zip**](https://github.com/mimidota88/ascii_flower-macos/releases/download/mac-app/Flower-mac.zip) (no GitHub account needed).
+2. Unzip it.
+3. Drag `Цветок.app` ("Flower") into **Applications**.
+4. The app is not notarized by Apple, so allow it once and launch it from Terminal:
 
 ```bash
 xattr -dr com.apple.quarantine /Applications/Цветок.app
